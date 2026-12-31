@@ -27,7 +27,7 @@
   --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--midnight);color:var(--pearl);overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;overflow:clip;background:var(--midnight);color:var(--pearl);overscroll-behavior:none}
 body{position:fixed;inset:0;font-family:var(--f-ui);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -397,6 +397,8 @@ addEventListener('pointerup',e=>{
   if (world) world.tap(e.clientX,e.clientY); else if (e.target.closest('.hrt')) heartWord();
 });
 let wheelAt = 0; addEventListener('wheel',e=>{ if(!opened||scene===0||busy||Math.abs(e.deltaY)<18) return; const n=performance.now(); if(n-wheelAt<1500) return; wheelAt=n; go(scene+(e.deltaY>0?1:-1)); },{passive:true});
+/* الصفحة ثابتة: أي انزياح يسببه التركيز على زر يُلغى فورًا */
+addEventListener('scroll',e=>{ const t=e.target===document?document.scrollingElement:e.target; if(t===body||t===document.scrollingElement){ if(t.scrollTop||t.scrollLeft) t.scrollTo(0,0); } },true);
 let hw=0, rw=Math.floor(Math.random()*ROSE_WORDS.length);
 const heartWord=()=>whisper(HEART_WORDS[hw++%HEART_WORDS.length]), roseWord=()=>whisper(ROSE_WORDS[rw++%ROSE_WORDS.length]);
 addEventListener('resize',()=>{ if (scene) fit(); });
